@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JavaScript Quiz App</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body, html {
+      height: 100%;
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      transition: background 0.8s ease, color 0.5s ease;
+    }
+
+    /* 🌈 Animated Gradient Background */
+    #sky {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(120deg, #89f7fe, #66a6ff);
+      background-size: 200% 200%;
+      animation: gradientMove 6s ease infinite;
+      z-index: -1;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    #toggleMode {
+      position: fixed;
+      top: 20px; right: 20px;
+      background: linear-gradient(135deg, #31326F, #15163c);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      padding: 10px 22px;
+      cursor: pointer;
+      font-weight: bold;
+      z-index: 100;
+      transition: 0.3s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    button {
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  border: none;
+  color: white;
+  padding: 18px 40px; /* 👈 size bara */
+  margin: 12px;
+  font-size: 18px; /* 👈 text bada */
+  font-weight: 600;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 10px rgba(101, 90, 255, 0.6);
+}
+
+button:hover {
+  transform: scale(1.08); /* 👈 hover pe thoda zoom */
+  box-shadow: 0 0 20px rgba(101, 90, 255, 0.9);
+}
+a
+    #toggleMode:hover {
+      transform: scale(1.05);
+      background: linear-gradient(135deg, #23245a, #0b0c2b);
+    }
+
+    main {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 📦 Quiz Card */
+    .game-quiz-container {
+      width: 42rem;
+      height: 32rem;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(12px);
+      border-radius: 25px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      color: white;
+      padding: 20px;
+      animation: floatUpDown 4s ease-in-out infinite;
+    }
+
+    @keyframes floatUpDown {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .game-details-container {
+      display: flex;
+      justify-content: space-around;
+      width: 90%;
+      font-weight: bold;
+    }
+
+    .game-question-container {
+      width: 85%;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .game-options-container {
+      width: 80%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .game-options-container span {
+      width: 48%;
+      height: 3rem;
+      margin-top: 10px;
+    }
+
+    label.option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: 15px;
+      cursor: pointer;
+      font-weight: 600;
+      color: white;
+      transition: 0.3s;
+      text-align: center;
+      background: rgba(255,255,255,0.1);
+    }
+
+    label.option:hover {
+      transform: scale(1.05);
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      border-color: transparent;
+    }
+
+    .next-button-container button {
+      background: linear-gradient(135deg, #2575fc, #6a11cb);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 25px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 5px 15px rgba(37,117,252,0.4);
+    }
+
+    .next-button-container button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+    }
+
+    /* 🏁 Result Modal */
+    .modal-container {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 99;
+    }
+
+    .modal-content-container {
+      background: rgba(30,30,60,0.9);
+      color: white;
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+      width: 28rem;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+    }
+
+    .modal-button-container button {
+      background: linear-gradient(135deg, #2575fc, #6a11cb);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .modal-button-container button:hover {
+      transform: scale(1.05);
+    }
+
+    /* 🌙 Dark Mode */
+    body.dark #sky {
+      background: linear-gradient(120deg, #0f0c29, #302b63, #24243e);
+      animation: gradientMove 8s ease infinite;
+    }
+
+    body.dark .game-quiz-container {
+      background: rgba(20,20,40,0.6);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    }
+
+    body.dark label.option {
+      color: #ddd;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+
+  </style>
+</head>
+<body onload="NextQuestion(0)">
+  <div id="sky"></div>
+  <button id="toggleMode">Dark Mode</button>
+
+  <!-- Score Modal -->
+  <div class="modal-container" id="score-modal">
+    <div class="modal-content-container">
+      <h1>🎉 Quiz Completed!</h1>
+      <div class="grade-details">
+        <p>Attempts : 15</p>
+        <p>Wrong Answers : <span id="wrong-answers"></span></p>
+        <p>Right Answers : <span id="right-answers"></span></p>
+        <p>Grade : <span id="grade-percentage"></span>%</p>
+        <p><span id="remarks"></span></p>
+      </div>
+      <div class="modal-button-container">
+        <button onclick="closeScoreModal()">Restart Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="game-quiz-container">
+      <div class="game-details-container">
+        <h1>Score : <span id="player-score"></span> / 15</h1>
+        <h1>Question : <span id="question-number"></span> / 15</h1>
+      </div>
+
+      <div class="game-question-container">
+        <h1 id="display-question"></h1>
+      </div>
+
+      <div class="game-options-container">
+        <div class="modal-container" id="option-modal">
+          <div class="modal-content-container">
+            <h1>Please Pick An Option</h1>
+            <div class="modal-button-container">
+              <button onclick="closeOptionModal()">Continue</button>
+            </div>
+          </div>
+        </div>
+
+        <span><input type="radio" id="option-one" name="option" value="optionA"><label for="option-one" class="option" id="option-one-label"></label></span>
+        <span><input type="radio" id="option-two" name="option" value="optionB"><label for="option-two" class="option" id="option-two-label"></label></span>
+        <span><input type="radio" id="option-three" name="option" value="optionC"><label for="option-three" class="option" id="option-three-label"></label></span>
+        <span><input type="radio" id="option-four" name="option" value="optionD"><label for="option-four" class="option" id="option-four-label"></label></span>
+      </div>
+
+      <div class="next-button-container">
+        <button onclick="handleNextQuestion()">Next Question</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const sky = document.getElementById("sky");
+    const toggleBtn = document.getElementById("toggleMode");
+    let isNight = false;
+    let stars = [];
+
+    const sun = document.createElement("div");
+    Object.assign(sun.style, {
+      width:"70px",height:"70px",borderRadius:"50%",background:"yellow",
+      position:"absolute",top:"70px",left:"50%",transform:"translateX(-50%)",
+      boxShadow:"0 0 40px yellow"
+    });
+    sky.appendChild(sun);
+
+    const moon = document.createElement("div");
+    Object.assign(moon.style, {
+      width:"70px",height:"70px",borderRadius:"50%",background:"#ddd",
+      position:"absolute",top:"70px",left:"50%",transform:"translateX(-50%)",
+      display:"none",boxShadow:"0 0 25px white"
+    });
+    sky.appendChild(moon);
+
+    function createStars() {
+      for (let i = 0; i < 60; i++) {
+        let star = document.createElement("div");
+        Object.assign(star.style, {
+          width:"3px",height:"3px",background:"white",borderRadius:"50%",
+          position:"absolute",
+          top: Math.random()*window.innerHeight+"px",
+          left: Math.random()*window.innerWidth+"px",
+          opacity: Math.random()
+        });
+        sky.appendChild(star);
+        stars.push(star);
+      }
+    }
+    setInterval(()=>stars.forEach(s=>s.style.opacity=Math.random()),1000);
+
+    toggleBtn.addEventListener("click", ()=>{
+      isNight = !isNight;
+      document.body.classList.toggle("dark");
+      if(isNight){
+        sun.style.display = "none";
+        moon.style.display = "block";
+        createStars();
+        toggleBtn.innerText = "Light Mode";
+      } else {
+        sun.style.display = "block";
+        moon.style.display = "none";
+        stars.forEach(s=>s.remove());
+        stars = [];
+        toggleBtn.innerText = "Dark Mode";
+      }
+    });
+
+    // Quiz Logic (same)
+    const questions = [
+  {question:"What does HTML stand for?", optionA:"Hyper Text Markup Language", optionB:"High Transfer Markup Language", optionC:"Hyper Tool Multi Language", optionD:"Home Text Machine Language", correctOption:"optionA"},
+  {question:"Which tag is used to insert an image in HTML?", optionA:"<img>", optionB:"<image>", optionC:"<src>", optionD:"<picture>", correctOption:"optionA"},
+  {question:"What is the correct HTML element for inserting a line break?", optionA:"<break>", optionB:"<br>", optionC:"<lb>", optionD:"<line>", correctOption:"optionB"},
+  {question:"Which HTML tag is used to define a hyperlink?", optionA:"<a>", optionB:"<link>", optionC:"<href>", optionD:"<hyper>", correctOption:"optionA"},
+  {question:"Which attribute is used to provide a unique name to an element?", optionA:"id", optionB:"class", optionC:"name", optionD:"unique", correctOption:"optionA"},
+  {question:"Which tag is used to define an unordered list?", optionA:"<ul>", optionB:"<ol>", optionC:"<li>", optionD:"<list>", correctOption:"optionA"},
+  {question:"What is the correct HTML for making a checkbox?", optionA:"<input type='check'>", optionB:"<checkbox>", optionC:"<input type='checkbox'>", optionD:"<check>", correctOption:"optionC"},
+  {question:"Which tag is used for the largest heading?", optionA:"<h6>", optionB:"<heading>", optionC:"<head>", optionD:"<h1>", correctOption:"optionD"},
+  {question:"Which HTML tag is used to define a table row?", optionA:"<tr>", optionB:"<td>", optionC:"<table>", optionD:"<row>", correctOption:"optionA"},
+  {question:"Which tag is used to define a paragraph?", optionA:"<para>", optionB:"<p>", optionC:"<pg>", optionD:"<text>", correctOption:"optionB"},
+  {question:"Which attribute specifies the destination of a hyperlink?", optionA:"src", optionB:"link", optionC:"href", optionD:"dest", correctOption:"optionC"},
+  {question:"What tag is used to define an internal style sheet?", optionA:"<css>", optionB:"<script>", optionC:"<style>", optionD:"<design>", correctOption:"optionC"},
+  {question:"Which tag is used to create a numbered list?", optionA:"<ul>", optionB:"<ol>", optionC:"<li>", optionD:"<list>", correctOption:"optionB"},
+  {question:"Which tag defines the document title?", optionA:"<title>", optionB:"<head>", optionC:"<meta>", optionD:"<header>", correctOption:"optionA"},
+  {question:"Which element is used to display a picture in HTML?", optionA:"<picture>", optionB:"<image>", optionC:"<img>", optionD:"<src>", correctOption:"optionC"}
+];
+
+    let shuffledQuestions=[]; 
+    function handleQuestions(){
+      while(shuffledQuestions.length<=14){
+        const random = questions[Math.floor(Math.random()*questions.length)];
+        if(!shuffledQuestions.includes(random)) shuffledQuestions.push(random);
+      }
+    }
+
+    let questionNumber=1;
+    let playerScore=0;
+    let wrongAttempt=0;
+    let indexNumber=0;
+
+    function NextQuestion(index){
+      handleQuestions();
+      const q = shuffledQuestions[index];
+      document.getElementById("question-number").innerText=questionNumber;
+      document.getElementById("player-score").innerText=playerScore;
+      document.getElementById("display-question").innerText=q.question;
+      document.getElementById("option-one-label").innerText=q.optionA;
+      document.getElementById("option-two-label").innerText=q.optionB;
+      document.getElementById("option-three-label").innerText=q.optionC;
+      document.getElementById("option-four-label").innerText=q.optionD;
+    }
+
+    function checkForAnswer(){
+      const current = shuffledQuestions[indexNumber];
+      const correctAnswer = current.correctOption;
+      const options = document.getElementsByName("option");
+      let correctOption=null;
+      options.forEach((opt)=>{ if(opt.value===correctAnswer) correctOption=opt.labels[0].id; });
+
+      if(![...options].some(opt=>opt.checked)){
+        document.getElementById("option-modal").style.display="flex";
+        return;
+      }
+
+      options.forEach((opt)=>{
+        const labelId = opt.labels[0].id;
+        if(opt.checked && opt.value===correctAnswer){
+          document.getElementById(labelId).style.background="green";
+          playerScore++;
+        }else if(opt.checked && opt.value!==correctAnswer){
+          document.getElementById(labelId).style.background="red";
+          document.getElementById(correctOption).style.background="green";
+          wrongAttempt++;
+        }
+      });
+      indexNumber++;
+      setTimeout(()=>questionNumber++,1000);
+    }
+
+    function handleNextQuestion(){
+      checkForAnswer();
+      unCheckRadioButtons();
+      setTimeout(()=>{
+        if(indexNumber<=14){
+          NextQuestion(indexNumber);
+        }else handleEndGame();
+        resetOptionBackground();
+      },1000);
+    }
+
+    function resetOptionBackground(){
+      document.getElementsByName("option").forEach((opt)=>{
+        document.getElementById(opt.labels[0].id).style.background="";
+      });
+    }
+
+    function unCheckRadioButtons(){
+      document.getElementsByName("option").forEach((opt)=>opt.checked=false);
+    }
+
+    function handleEndGame(){
+      let remark,color;
+      if(playerScore<=5){ remark="Keep practicing JavaScript!"; color="red"; }
+      else if(playerScore<10){ remark="Good job!"; color="orange"; }
+      else{ remark="Excellent JS skills!"; color="green"; }
+
+      const grade = (playerScore/15)*100;
+      document.getElementById("remarks").innerText=remark;
+      document.getElementById("remarks").style.color=color;
+      document.getElementById("grade-percentage").innerText=grade.toFixed(2);
+      document.getElementById("wrong-answers").innerText=wrongAttempt;
+      document.getElementById("right-answers").innerText=playerScore;
+      document.getElementById("score-modal").style.display="flex";
+    }
+
+    function closeScoreModal(){
+      questionNumber=1; playerScore=0; wrongAttempt=0; indexNumber=0; shuffledQuestions=[];
+      NextQuestion(indexNumber);
+      document.getElementById("score-modal").style.display="none";
+    }
+
+    function closeOptionModal(){
+      document.getElementById("option-modal").style.display="none";
+    }
+  </script>
+</body>
+</html>
